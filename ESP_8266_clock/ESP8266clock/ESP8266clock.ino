@@ -6,8 +6,8 @@
 #include <DHT.h>
 #include <time.h>
 
-const char* WIFI_SSID = "";
-const char* WIFI_PASSWORD = "";
+const char* WIFI_SSID = "403CLASS";
+const char* WIFI_PASSWORD = "403CLASS";
 
 #define DHT_PIN D6
 #define DHT_TYPE DHT11
