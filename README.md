@@ -1,63 +1,253 @@
 # ESP8266 IoT Clock
 
-ESP8266 NodeMCU 기반 스마트 시계 프로젝트입니다. 아두이노 펌웨어와 Next.js 웹 인터페이스를 연동해 시간, 온·습도 환경 데이터, 알람·할 일 및 기기 설정을 제어할 수 있습니다.
+## 1. 프로젝트 소개
+
+ESP8266 NodeMCU 기반 스마트 온습도 디지털 시계 프로젝트입니다.
+
+Arduino IDE를 이용한 ESP8266 제어 프로그램과 Next.js 기반 웹 대시보드를 연동하여 현재 시간, 실내 온·습도 확인, 알람 설정 및 원격 제어 기능을 구현하였습니다.
+
+### 주요 기능
+
+- Wi-Fi 연결 및 NTP 표준시 수신
+- 1602 LCD를 이용한 시간 표시
+- DHT11 센서를 이용한 실내 온·습도 측정
+- 수동 부저를 이용한 알람 기능
+- 웹 대시보드를 통한 실시간 데이터 확인
+- 웹 대시보드를 통한 알람 설정 및 원격 제어
 
 ---
 
-## 프로젝트 구성
+## 2. 프로젝트 구성
 
-* `ESP_8266_clock/ESP8266clock/ESP8266clock.ino` : ESP8266용 아두이노 펌웨어 소스 코드
-* `src/` : Next.js(TypeScript) 기반 웹 애플리케이션 소스 코드
-  * `src/app/api/alarm/route.ts`, `src/app/api/status/route.ts` : 알람 및 상태 API 라우트
-  * `src/components/` : `DigitalClock`, `AlarmController`, `DeviceSettingModal`, `EnvironmentCard`, `LcdPreview`, `TodoItem`, `Header` 컴포넌트
-  * `src/types/`, `src/utils/` : 시계·할 일 타입 정의 및 API/시간 유틸리티
-* `package.json`, `package-lock.json`, `tsconfig.json`, `tailwind.config.js` : 웹 프로젝트 의존성 및 설정 파일
-* `ESP_8266_clock.pdf` : 프로젝트 보고서
-
----
-
-## 사전 준비물 (다운로드 및 설치)
-
-### 1. 웹 애플리케이션 실행용
-* **Node.js (LTS 버전 권장):** [https://nodejs.org](https://nodejs.org) 에서 다운로드 후 설치 (`npm` 자동 포함)
-* **Git (선택 사항):** 터미널에서 `git clone`으로 받을 경우 [https://git-scm.com](https://git-scm.com) 에서 설치 (또는 GitHub 상단 `Code` → `Download ZIP`으로 다운로드 가능)
-
-### 2. 아두이노 펌웨어 업로드용
-* **Arduino IDE:** [https://www.arduino.cc/en/software](https://www.arduino.cc/en/software) 에서 다운로드 후 설치
-* **ESP8266 보드 패키지 설정:**
-  1. Arduino IDE 상단 메뉴 `파일(File)` → `환경설정(Preferences)` 열기
-  2. `추가적인 보드 매니저 URL`에 아래 주소를 입력 후 확인
-     ```text
-     http://arduino.esp8266.com/stable/package_esp8266com_index.json
-     ```
-  3. `툴(Tools)` → `보드(Board)` → `보드 매니저(Boards Manager)`에서 `esp8266` 검색 후 설치
-  4. `툴(Tools)` → `보드(Board)`에서 `NodeMCU 1.0 (ESP-12E Module)` 선택
-* **필수 라이브러리 설치 (`스케치` → `라이브러리 포함하기` → `라이브러리 관리`에서 검색):**
-  * `LiquidCrystal I2C` (I2C 1602 LCD 제어용)
-  * `DHT sensor library` 및 `Adafruit Unified Sensor` (DHT11 온·습도 센서용)
-  * `ArduinoJson` (웹 API JSON 데이터 파싱용, 사용 시)
+- `ESP_8266_clock/ESP8266clock/ESP8266clock.ino` : ESP8266 아두이노 제어 소스 코드
+- `src/` : Next.js(TypeScript) 기반 웹사이트 소스 코드
+- `src/app/api/` : 알람 및 상태 확인 API
+- `src/components/` : 디지털 시계, 온습도, 알람 및 기기 설정 관련 컴포넌트
+- `src/types/`, `src/utils/` : 타입 정의 및 API 관련 유틸리티
+- `package.json`, `package-lock.json` : 웹사이트 실행에 필요한 패키지 설정
+- `디지털시계 보고서.docx` : 디지털 시계 제작 보고서(MS Word)
+- `README.md` : 프로젝트 실행 및 사용 설명서
 
 ---
 
-## 실행 방법
+## 3. 사전 준비 프로그램
 
-### 1. 웹 애플리케이션 실행 (Next.js)
-1. 프로젝트를 내려받고 프로젝트 폴더로 이동합니다.
-   ```bash
-   git clone https://github.com/hyeonjun040312-source/esp8266-iot-clock.git
-   cd esp8266-iot-clock
-   ```
-2. 필요한 패키지를 설치합니다.
-   ```bash
-   npm install
-   ```
-3. 개발 서버를 실행합니다.
-   ```bash
-   npm run dev
-   ```
-4. 웹 브라우저 주소창에 `http://localhost:3000`을 입력해 접속합니다.
+### 3-1. Node.js 설치
 
-### 2. 아두이노 펌웨어 업로드 (ESP8266)
-1. Arduino IDE에서 `ESP_8266_clock/ESP8266clock/ESP8266clock.ino` 파일을 엽니다.
-2. 코드 상단의 Wi-Fi 이름(SSID), 비밀번호 및 웹 서버 주소를 본인 환경에 맞게 수정합니다.
-3. PC와 ESP8266 보드를 USB 케이블로 연결한 뒤 포트(COM)를 선택하고 **업로드(→)** 버튼을 누릅니다.
+웹사이트 실행을 위해 Node.js를 설치합니다.
+
+- 다운로드: https://nodejs.org
+- LTS 버전 설치를 권장합니다.
+- Node.js 설치 시 npm도 함께 설치됩니다.
+
+### 3-2. Arduino IDE 설치
+
+ESP8266에 제어 프로그램을 업로드하기 위해 Arduino IDE를 설치합니다.
+
+- 다운로드: https://www.arduino.cc/en/software
+
+### 3-3. ESP8266 보드 패키지 설치
+
+1. Arduino IDE를 실행합니다.
+2. File(파일) → Preferences(환경설정)를 선택합니다.
+3. 추가적인 보드 매니저 URL에 아래 주소를 입력합니다.
+
+   `http://arduino.esp8266.com/stable/package_esp8266com_index.json`
+
+4. Tools(툴) → Board(보드) → Boards Manager(보드 매니저)를 선택합니다.
+5. esp8266을 검색하고 설치합니다.
+
+### 3-4. 필수 라이브러리 설치
+
+Arduino IDE의 라이브러리 매니저에서 다음 라이브러리를 검색하여 설치합니다.
+
+- LiquidCrystal I2C
+- DHT sensor library
+- Adafruit Unified Sensor
+- ArduinoJson
+
+---
+
+## 4. 프로젝트 다운로드
+
+1. GitHub 저장소에 접속합니다.
+2. 오른쪽 상단의 초록색 Code 버튼을 클릭합니다.
+3. Download ZIP을 선택합니다.
+4. 다운로드한 ZIP 파일의 압축을 원하는 폴더에 풉니다.
+5. 압축을 푼 `esp8266-iot-clock-main` 폴더로 이동합니다.
+
+---
+
+## 5. 웹 대시보드 실행 방법
+
+### 5-1. 명령 프롬프트 실행
+
+1. 압축을 푼 `esp8266-iot-clock-main` 폴더에 들어갑니다.
+2. 폴더 안에 `package.json` 파일이 있는지 확인합니다.
+3. 파일 탐색기 상단 주소창에 `cmd`를 입력하고 Enter 키를 누릅니다.
+
+### 5-2. 패키지 설치
+
+명령 프롬프트에 다음 명령어를 입력합니다.
+
+`npm install`
+
+필요한 패키지가 모두 설치될 때까지 기다립니다.
+
+### 5-3. 웹 서버 실행
+
+패키지 설치가 완료되면 다음 명령어를 입력합니다.
+
+`npm run dev`
+
+서버 실행이 완료되면 웹 브라우저에서 다음 주소에 접속합니다.
+
+http://localhost:3000
+
+※ 웹사이트를 사용하는 동안 명령 프롬프트 창을 종료하지 않아야 합니다.
+
+※ 다른 포트로 실행되는 경우 명령 프롬프트에 표시된 주소로 접속합니다.
+
+---
+
+## 6. ESP8266 아두이노 프로그램 업로드
+
+### 6-1. 아두이노 소스 파일 실행
+
+다운로드한 프로젝트 폴더에서 다음 순서대로 이동합니다.
+
+1. `esp8266-iot-clock-main`
+2. `ESP_8266_clock`
+3. `ESP8266clock`
+4. `ESP8266clock.ino`
+
+ESP8266clock.ino 파일을 실행하여 Arduino IDE를 엽니다.
+
+### 6-2. Wi-Fi 설정 확인
+
+과제 제출 조건에 따라 Wi-Fi 설정은 다음과 같이 적용되어 있습니다.
+
+- SSID: 403CLASS
+- Password: 403CLASS
+
+다른 Wi-Fi 환경에서 사용할 경우 코드 상단의 WIFI_SSID 및 WIFI_PASSWORD를 해당 네트워크에 맞게 변경합니다.
+
+PC와 ESP8266은 동일한 Wi-Fi 네트워크에 연결되어 있어야 합니다.
+
+### 6-3. 보드 및 포트 설정
+
+1. ESP8266 보드를 USB 케이블로 PC에 연결합니다.
+2. Arduino IDE 상단의 Tools(툴) 메뉴를 선택합니다.
+3. Board(보드) → esp8266 → NodeMCU 1.0 (ESP-12E Module)을 선택합니다.
+4. Port(포트) 메뉴에서 ESP8266이 연결된 COM 포트를 선택합니다.
+5. Arduino IDE의 업로드 버튼을 눌러 프로그램을 업로드합니다.
+
+### 6-4. ESP8266 IP 주소 확인
+
+1. 프로그램 업로드가 완료되면 Arduino IDE의 시리얼 모니터를 실행합니다.
+2. ESP8266의 Wi-Fi 연결이 완료될 때까지 기다립니다.
+3. 시리얼 모니터에 출력되는 IP 주소를 확인하고 복사합니다.
+
+※ IP 주소는 연결된 Wi-Fi 환경에 따라 달라질 수 있습니다.
+
+---
+
+## 7. ESP8266과 웹 대시보드 연결 방법
+
+1. 웹 브라우저에서 http://localhost:3000 에 접속합니다.
+2. 웹사이트 오른쪽 상단의 톱니바퀴 아이콘을 클릭합니다.
+3. 기기 및 연결 설정 화면에서 ESP8266 직접 모드를 선택합니다.
+4. ESP8266 IP 주소(NodeMCU) 입력란에 Arduino IDE의 시리얼 모니터에서 복사한 IP 주소를 입력합니다.
+5. 데이터 갱신 주기를 설정합니다. (2초 권장)
+6. 설정 저장 버튼을 클릭합니다.
+7. 웹 대시보드와 ESP8266의 연결 상태 및 실시간 데이터 갱신 여부를 확인합니다.
+
+※ IP 주소 입력 시 http://를 제외하고 숫자로 이루어진 IP 주소만 입력합니다.
+
+---
+
+## 8. 웹 대시보드 사용 방법
+
+### 8-1. 디지털 시계
+
+현재 날짜 및 시간을 확인할 수 있습니다.
+
+### 8-2. 실내 온습도 모니터링
+
+DHT11 센서에서 측정한 실내 온도 및 습도를 실시간으로 확인할 수 있습니다.
+
+### 8-3. 스마트 알람 설정
+
+1. 스마트 알람 설정에서 알람 기능을 활성화합니다.
+2. 원하는 목표 시간을 설정합니다.
+3. 설정된 시간이 되면 ESP8266에 연결된 부저가 작동합니다.
+
+### 8-4. 테스트 알람
+
+1. 오른쪽 상단의 톱니바퀴 아이콘을 클릭합니다.
+2. 즉시 테스트 알람 울려보기 버튼을 클릭합니다.
+3. 부저가 정상적으로 작동하는지 확인합니다.
+
+### 8-5. 기기 및 연결 설정
+
+ESP8266 IP 주소, 통신 모드 및 데이터 갱신 주기를 변경할 수 있습니다.
+
+---
+
+## 9. 하드웨어 핀 연결
+
+| 부품 | 연결 핀 |
+|---|---|
+| DHT11 DATA | D6 (GPIO12) |
+| 수동 부저 (+) | D7 (GPIO13) |
+| I2C LCD SDA | D2 (GPIO4) |
+| I2C LCD SCL | D1 (GPIO5) |
+
+---
+
+## 10. 문제 해결 방법
+
+### 웹사이트에 접속되지 않는 경우
+
+- Node.js가 정상적으로 설치되었는지 확인합니다.
+- npm install이 완료되었는지 확인합니다.
+- npm run dev 명령어가 실행 중인지 확인합니다.
+- 명령 프롬프트에 표시된 웹사이트 주소를 확인합니다.
+
+### ESP8266과 연결되지 않는 경우
+
+- PC와 ESP8266이 동일한 Wi-Fi에 연결되어 있는지 확인합니다.
+- Wi-Fi 이름과 비밀번호가 정확한지 확인합니다.
+- 시리얼 모니터에 출력된 IP 주소를 정확하게 입력했는지 확인합니다.
+- 웹 대시보드의 통신 모드가 ESP8266 직접으로 설정되어 있는지 확인합니다.
+
+### 아두이노 프로그램이 업로드되지 않는 경우
+
+- NodeMCU 1.0 (ESP-12E Module) 보드가 선택되어 있는지 확인합니다.
+- 올바른 COM 포트가 선택되어 있는지 확인합니다.
+- 필요한 라이브러리가 설치되어 있는지 확인합니다.
+- USB 케이블 연결 상태를 확인합니다.
+
+---
+
+## 11. 디지털 시계 제작 보고서
+
+- 파일명: 디지털시계 보고서.docx
+- 형식: MS Word
+- GitHub 저장소에서 다운로드할 수 있습니다.
+
+---
+
+## 12. 디지털 시계 기능 설명 동영상
+
+디지털 시계의 주요 기능 및 웹 대시보드 원격 제어 방법을 설명하는 영상입니다.
+
+- YouTube: 영상 링크 추가 예정
+
+---
+
+## 13. 제작자
+
+- 학과: 컴퓨터전자공학과
+- 학번: 2026000595
+- 이름: 문현준
